@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clutch Sports Trivia Challenge | Oliver Jaramillo</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f172a, #1e3a8a);
+            color: #f8fafc;
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .nav-bar {
+            width: 100%;
+            background: rgba(15, 23, 42, 0.9);
+            padding: 14px 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #f97316;
+        }
+        .nav-bar a {
+            color: #fb923c;
+            text-decoration: none;
+            font-weight: bold;
+            margin-left: 16px;
+        }
+        .nav-bar a:hover {
+            text-decoration: underline;
+        }
+        .game-card {
+            background: #ffffff;
+            color: #0f172a;
+            width: 92%;
+            max-width: 640px;
+            margin: 40px auto;
+            border-radius: 14px;
+            padding: 30px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+        }
+        h1 {
+            margin-top: 0;
+            color: #1e3a8a;
+            text-align: center;
+            font-size: 1.8rem;
+        }
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        select {
+            padding: 8px 12px;
+            border-radius: 6px;
+            border: 2px solid #cbd5e1;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+        .scoreboard {
+            display: flex;
+            gap: 14px;
+            font-weight: bold;
+        }
+        .stat-pill {
+            background: #eff6ff;
+            color: #1e3a8a;
+            padding: 6px 14px;
+            border-radius: 20px;
+            border: 1px solid #bfdbfe;
+        }
+        .question-box {
+            background: #f8fafc;
+            border-left: 5px solid #f97316;
+            padding: 18px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .category-tag {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #f97316;
+            font-weight: 800;
+        }
+        .question-text {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin: 8px 0 0 0;
+        }
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+        .option-btn {
+            background: #f1f5f9;
+            border: 2px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 14px 16px;
+            text-align: left;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #0f172a;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .option-btn:hover:not(:disabled) {
+            background: #e2e8f0;
+            border-color: #1e3a8a;
+        }
+        .option-btn.correct {
+            background: #dcfce7;
+            border-color: #16a34a;
+            color: #14532d;
+        }
+        .option-btn.wrong {
+            background: #fee2e2;
+            border-color: #dc2626;
+            color: #7f1d1d;
+        }
+        .feedback {
+            margin-top: 18px;
+            font-weight: 700;
+            text-align: center;
+            min-height: 24px;
+            font-size: 1.05rem;
+        }
+        .next-btn {
+            display: none;
+            width: 100%;
+            margin-top: 16px;
+            padding: 13px;
+            background: #f97316;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.05rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .next-btn:hover {
+            background: #ea580c;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="nav-bar">
+        <div><strong>CLUTCH SPORTS TRIVIA</strong></div>
+        <div>
+            <a href="scratch.html">&larr; Back to Sports Scratch Page</a>
+            <a href="index.html">Résumé</a>
+        </div>
+    </div>
+
+    <div class="game-card">
+        <h1>Clutch Sports Trivia Challenge</h1>
+
+        <div class="controls">
+            <div>
+                <label for="categorySelect"><strong>Sport:</strong></label>
+                <select id="categorySelect" onchange="resetGame()">
+                    <option value="ALL">All Sports</option>
+                    <option value="Basketball">Basketball</option>
+                    <option value="Football">Football</option>
+                    <option value="Soccer">Soccer</option>
+                </select>
+            </div>
+            <div class="scoreboard">
+                <div class="stat-pill">Score: <span id="scoreDisplay">0</span></div>
+                <div class="stat-pill">Streak: <span id="streakDisplay">0</span> 🔥</div>
+            </div>
+        </div>
+
+        <div class="question-box">
+            <div class="category-tag" id="categoryTag">CATEGORY</div>
+            <p class="question-text" id="questionText">Loading question...</p>
+        </div>
+
+        <div class="options-grid" id="optionsGrid"></div>
+
+        <div class="feedback" id="feedbackText"></div>
+        <button class="next-btn" id="nextBtn" onclick="nextQuestion()">Next Question &rarr;</button>
+    </div>
+
+    <script>
+        const triviaBank = [
+            { category: "Basketball", q: "Who holds the NBA all-time career scoring record?", options: ["Kareem Abdul-Jabbar", "LeBron James", "Michael Jordan", "Kobe Bryant"], answer: 1 },
+            { category: "Basketball", q: "How many points is a shot made from behind the arc worth in basketball?", options: ["2 points", "3 points", "4 points", "1 point"], answer: 1 },
+            { category: "Basketball", q: "Which NBA franchise has won the most championships?", options: ["Los Angeles Lakers", "Chicago Bulls", "Boston Celtics", "Golden State Warriors"], answer: 2 },
+            { category: "Football", q: "How many points is a touchdown worth before the extra point attempt?", options: ["3 points", "6 points", "7 points", "2 points"], answer: 1 },
+            { category: "Football", q: "Which trophy is awarded annually to the Super Bowl champion?", options: ["Heisman Trophy", "Vince Lombardi Trophy", "Larry O'Brien Trophy", "Stanley Cup"], answer: 1 },
+            { category: "Football", q: "How many yards must an offense gain to earn a new set of downs?", options: ["5 yards", "10 yards", "15 yards", "20 yards"], answer: 1 },
+            { category: "Soccer", q: "Which country won the 2022 FIFA World Cup?", options: ["France", "Brazil", "Argentina", "Spain"], answer: 2 },
+            { category: "Soccer", q: "How long is a standard regulation soccer match before stoppage time?", options: ["60 minutes", "80 minutes", "90 minutes", "100 minutes"], answer: 2 },
+            { category: "Soccer", q: "What is it called when a single player scores three goals in one match?", options: ["Triple Play", "Hat-Trick", "Brace", "Clean Sheet"], answer: 1 }
+        ];
+
+        let filteredQuestions = [];
+        let currentIndex = 0;
+        let score = 0;
+        let streak = 0;
+
+        function shuffle(array) {
+            return array.sort(() => Math.random() - 0.5);
+        }
+
+        function resetGame() {
+            const selected = document.getElementById("categorySelect").value;
+            filteredQuestions = selected === "ALL"
+                ? shuffle([...triviaBank])
+                : shuffle(triviaBank.filter(item => item.category === selected));
+            currentIndex = 0;
+            score = 0;
+            streak = 0;
+            updateStats();
+            loadQuestion();
+        }
+
+        function updateStats() {
+            document.getElementById("scoreDisplay").textContent = score;
+            document.getElementById("streakDisplay").textContent = streak;
+        }
+
+        function loadQuestion() {
+            const feedback = document.getElementById("feedbackText");
+            const nextBtn = document.getElementById("nextBtn");
+            const optionsGrid = document.getElementById("optionsGrid");
+
+            feedback.textContent = "";
+            nextBtn.style.display = "none";
+            optionsGrid.innerHTML = "";
+
+            if (currentIndex >= filteredQuestions.length) {
+                document.getElementById("categoryTag").textContent = "FINAL BUZZER";
+                document.getElementById("questionText").textContent = `Game Over! Final Score: ${score} pts.`;
+                nextBtn.textContent = "Play Again";
+                nextBtn.style.display = "block";
+                nextBtn.onclick = resetGame;
+                return;
+            }
+
+            nextBtn.textContent = "Next Question →";
+            nextBtn.onclick = nextQuestion;
+
+            const current = filteredQuestions[currentIndex];
+            document.getElementById("categoryTag").textContent = current.category;
+            document.getElementById("questionText").textContent = current.q;
+
+            current.options.forEach((opt, idx) => {
+                const btn = document.createElement("button");
+                btn.className = "option-btn";
+                btn.textContent = opt;
+                btn.onclick = () => checkAnswer(idx, btn);
+                optionsGrid.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(selectedIndex, clickedBtn) {
+            const current = filteredQuestions[currentIndex];
+            const allBtns = document.querySelectorAll(".option-btn");
+            allBtns.forEach(btn => btn.disabled = true);
+
+            const feedback = document.getElementById("feedbackText");
+
+            if (selectedIndex === current.answer) {
+                clickedBtn.classList.add("correct");
+                streak++;
+                const pointsEarned = 10 + (streak > 1 ? (streak - 1) * 5 : 0);
+                score += pointsEarned;
+                feedback.style.color = "#16a34a";
+                feedback.textContent = `Swish! +${pointsEarned} points (Streak: ${streak})`;
+            } else {
+                clickedBtn.classList.add("wrong");
+                allBtns[current.answer].classList.add("correct");
+                streak = 0;
+                feedback.style.color = "#dc2626";
+                feedback.textContent = `Missed! Correct answer: ${current.options[current.answer]}`;
+            }
+
+            updateStats();
+            document.getElementById("nextBtn").style.display = "block";
+        }
+
+        function nextQuestion() {
+            currentIndex++;
+            loadQuestion();
+        }
+
+        resetGame();
+    </script>
+</body>
+</html>
